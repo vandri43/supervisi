@@ -58,8 +58,11 @@ export async function GET(req: NextRequest) {
     const obsVal = s.observasiKelas ? skorRata(s.observasiKelas.indikator) : null;
     const pascaVal = s.pascaSupervisi?.selesai ? s.pascaSupervisi.nilaiAkhir : null;
 
-    // Nilai akhir = dari tahap terjauh yang sudah ada data
-    const nilaiAkhir = pascaVal ?? obsVal ?? praVal;
+    // Nilai akhir = rata-rata dari semua tahap yang sudah ada data
+    const tahapAda = [praVal, obsVal, pascaVal].filter((v): v is number => v !== null);
+    const nilaiAkhir = tahapAda.length > 0
+      ? Number((tahapAda.reduce((a, b) => a + b, 0) / tahapAda.length).toFixed(1))
+      : null;
     const predikat =
       s.pascaSupervisi?.selesai
         ? s.pascaSupervisi.predikat

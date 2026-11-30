@@ -192,7 +192,9 @@ export async function GET() {
         return Number(((total / maks) * 100).toFixed(1));
       })() : null;
       const pasca = s.pascaSupervisi?.selesai ? s.pascaSupervisi.nilaiAkhir : null;
-      const nilai = pasca ?? observasi ?? pra;
+      // Nilai akhir = rata-rata dari tahap yang sudah diisi
+      const tahapAda = [pra, observasi, pasca].filter((v): v is number => v !== null);
+      const nilai = tahapAda.length > 0 ? Number((tahapAda.reduce((a, b) => a + b, 0) / tahapAda.length).toFixed(1)) : null;
       if (!existing || s.updatedAt > existing.updatedAt) {
         guruMap.set(s.guru.id, {
           nama: s.guru.nama,
