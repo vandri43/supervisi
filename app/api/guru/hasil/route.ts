@@ -33,17 +33,33 @@ export async function GET(req: NextRequest) {
   const dimensiKeys = ["BBM", "3M", "Literasi", "Numerasi", "Asesmen"];
 
   const data = siklus.map((s) => {
-    const skorRata = (indikator: { skor: number; dimensi?: string; komponen: string }[], maks: number) => {
+    const skorRata = (indikator: { skor: number; dimensi?: string; komponen: string }[]) => {
       if (indikator.length === 0) return null;
       const total = indikator.reduce((a, i) => a + i.skor, 0);
+      const maks = indikator.length * 4;
       return maks > 0 ? Number(((total / maks) * 100).toFixed(1)) : null;
     };
 
-    const praNilai = s.praObservasi ? skorRata(s.praObservasi.indikator, 180) : null;
-    const obsNilai = s.observasiKelas ? skorRata(s.observasiKelas.indikator, 176) : null;
-    const pascaNilai = s.pascaSupervisi ? skorRata(s.pascaSupervisi.indikator, 108) : null;
+    const praNilai = s.praObservasi ? skorRata(s.praObservasi.indikator) : null;
+    const obsNilai = s.observasiKelas ? skorRata(s.observasiKelas.indikator) : null;
+    const pascaNilai = s.pascaSupervisi ? skorRata(s.pascaSupervisi.indikator) : null;
 
-    // Rata-rata skor per dimensi dari indikator observasi (pakai field dimensi; fallback nama komponen)
+    // Nilai akhir = rata-rata dari tahap yang sudah selesai
+    const tahapSelesai = [
+      s.praObservasi?.selesai ? praNilai : null,
+      s.observasiKelas?.selesai ? obsNilai : null,
+      s.pascaSupervisi?.selesai ? pascaNilai : null,
+    ].filter((v): v is number => v !== null);
+    const nilaiAkhir = tahapSelesai.length > 0
+      ? Number((tahapSelesai.reduce((a, b) => a + b, 0) / tahapSelesai.length).toFixed(1))
+      : null;
+    const predikat =
+      nilaiAkhir === null ? null :
+      nilaiAkhir >= 91 ? "SANGAT_BAIK" :
+      nilaiAkhir >= 81 ? "BAIK" :
+      nilaiAkhir >= 71 ? "CUKUP" : "KURANG";
+
+    // Rata-rata skor per dimensi dari indikator observasi
     const dimensiAgg: Record<string, { total: number; count: number }> = {};
     for (const ind of s.observasiKelas?.indikator ?? []) {
       const dim =
@@ -57,26 +73,8 @@ export async function GET(req: NextRequest) {
     }
     const dimensi = Object.entries(dimensiAgg).map(([dim, v]) => ({
       dimensi: dim,
-      // nilai dalam persen dari skor maksimum (count × 4)
       nilai: v.count > 0 ? Math.round((v.total / (v.count * 4)) * 100) : 0,
     }));
-
-    const nilaiAkhir =
-      s.pascaSupervisi?.selesai
-        ? s.pascaSupervisi.nilaiAkhir
-        : s.observasiKelas?.selesai
-        ? s.observasiKelas.nilaiAkhir
-        : s.praObservasi?.selesai
-        ? s.praObservasi.nilaiAkhir
-        : null;
-    const predikat =
-      s.pascaSupervisi?.selesai
-        ? s.pascaSupervisi.predikat
-        : s.observasiKelas?.selesai
-        ? s.observasiKelas.predikat
-        : s.praObservasi?.selesai
-        ? s.praObservasi.predikat
-        : null;
 
     return {
       id: s.id,
