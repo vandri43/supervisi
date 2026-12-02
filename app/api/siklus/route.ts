@@ -69,23 +69,22 @@ export async function GET(req: NextRequest) {
   });
 
   const data = siklus.map((s) => {
-    // Nilai akhir siklus diambil dari pasca (jika ada), fallback observasi → pra
-    const nilai =
-      s.pascaSupervisi?.selesai
-        ? s.pascaSupervisi.nilaiAkhir
-        : s.observasiKelas?.selesai
-        ? s.observasiKelas.nilaiAkhir
-        : s.praObservasi?.selesai
-        ? s.praObservasi.nilaiAkhir
-        : null;
+    // Nilai per tahap dari DB (nilaiAkhir masing-masing stage)
+    const praVal = s.praObservasi?.selesai ? s.praObservasi.nilaiAkhir : null;
+    const obsVal = s.observasiKelas?.selesai ? s.observasiKelas.nilaiAkhir : null;
+    const pascaVal = s.pascaSupervisi?.selesai ? s.pascaSupervisi.nilaiAkhir : null;
+
+    // Nilai akhir = rata-rata dari tahap yang sudah selesai
+    const tahapSelesai = [praVal, obsVal, pascaVal].filter((v): v is number => v !== null);
+    const nilai = tahapSelesai.length > 0
+      ? Number((tahapSelesai.reduce((a, b) => a + b, 0) / tahapSelesai.length).toFixed(1))
+      : null;
+
     const predikat =
-      s.pascaSupervisi?.selesai
-        ? s.pascaSupervisi.predikat
-        : s.observasiKelas?.selesai
-        ? s.observasiKelas.predikat
-        : s.praObservasi?.selesai
-        ? s.praObservasi.predikat
-        : null;
+      nilai === null ? null :
+      nilai >= 91 ? "SANGAT_BAIK" :
+      nilai >= 81 ? "BAIK" :
+      nilai >= 71 ? "CUKUP" : "KURANG";
 
     return {
       id: s.id,
