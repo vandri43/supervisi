@@ -241,20 +241,29 @@ export async function GET() {
     include: {
       praObservasi: { include: { indikator: { select: { komponen: true, skor: true } } } },
       observasiKelas: { include: { indikator: { select: { komponen: true, skor: true } } } },
-      pascaSupervisi: { select: { nilaiAkhir: true, selesai: true } },
+      pascaSupervisi: { include: { indikator: { select: { skor: true } }, rtl: true } },
     },
   });
 
   const latest = siklus[0] ?? null;
-  const nilaiTerakhir = latest
-    ? latest.pascaSupervisi?.selesai
-      ? latest.pascaSupervisi.nilaiAkhir
-      : latest.observasiKelas?.selesai
-      ? latest.observasiKelas.nilaiAkhir
-      : latest.praObservasi?.selesai
-      ? latest.praObservasi.nilaiAkhir
-      : null
-    : null;
+
+  // Hitung nilai per tahap dari indikator aktual, lalu rata-rata
+  const hitungNilaiTahap = (indikator: { skor: number }[]) => {
+    if (!indikator || indikator.length === 0) return null;
+    const total = indikator.reduce((a, i) => a + i.skor, 0);
+    return Number(((total / (indikator.length * 4)) * 100).toFixed(1));
+  };
+
+  let nilaiTerakhir: number | null = null;
+  if (latest) {
+    const praNilai = latest.praObservasi?.selesai ? hitungNilaiTahap(latest.praObservasi.indikator) : null;
+    const obsNilai = latest.observasiKelas?.selesai ? hitungNilaiTahap(latest.observasiKelas.indikator) : null;
+    const pascaNilai = latest.pascaSupervisi?.selesai ? latest.pascaSupervisi.nilaiAkhir : null;
+    const tahapAda = [praNilai, obsNilai, pascaNilai].filter((v): v is number => v !== null);
+    nilaiTerakhir = tahapAda.length > 0
+      ? Number((tahapAda.reduce((a, b) => a + b, 0) / tahapAda.length).toFixed(1))
+      : null;
+  }
 
   // Profil dimensi dari observasi terakhir
   let radarData: { dimensi: string; nilai: number }[] = [];
@@ -290,14 +299,21 @@ export async function GET() {
     }));
   }
 
-  // Tren nilai per siklus selesai (urut lama → baru)
+  // Tren nilai per siklus selesai (urut lama → baru) — rata-rata 3 tahap
   const trendData = siklus
     .filter((s) => s.pascaSupervisi?.selesai)
     .reverse()
-    .map((s) => ({
-      semester: `${s.semester === "GANJIL" ? "G" : "Gen"} ${s.tahunAjaran.slice(2, 7)}`,
-      nilai: s.pascaSupervisi?.nilaiAkhir ?? 0,
-    }));
+    .map((s) => {
+      const p = hitungNilaiTahap(s.praObservasi?.indikator ?? []);
+      const o = hitungNilaiTahap(s.observasiKelas?.indikator ?? []);
+      const pa = hitungNilaiTahap(s.pascaSupervisi?.indikator ?? []);
+      const ada = [p, o, pa].filter((v): v is number => v !== null);
+      const rata = ada.length > 0 ? Number((ada.reduce((a, b) => a + b, 0) / ada.length).toFixed(1)) : 0;
+      return {
+        semester: `${s.semester === "GANJIL" ? "G" : "Gen"} ${s.tahunAjaran.slice(2, 7)}`,
+        nilai: rata,
+      };
+    });
 
   // RTL milik guru (tahun aktif)
   const rtlRows = await prisma.rencanaTindakLanjut.findMany({
