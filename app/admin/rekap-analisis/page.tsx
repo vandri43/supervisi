@@ -43,13 +43,6 @@ const KATEGORI_COLOR: Record<string, string> = {
   "Kurang": "bg-red-100 text-red-700",
 };
 
-const KATEGORI_BORDER: Record<string, string> = {
-  "Sangat Baik": "border-l-emerald-500",
-  "Baik": "border-l-blue-500",
-  "Cukup": "border-l-orange-500",
-  "Kurang": "border-l-red-500",
-};
-
 const fmtVal = (v: number | null) => v !== null ? v.toFixed(1) : "—";
 
 export default function RekapAnalisisPage() {
@@ -79,7 +72,7 @@ export default function RekapAnalisisPage() {
     } catch { /* ignore */ } finally { setLoading(false); }
   }, [initialized]);
 
-  useEffect(() => { fetchData(filterTA, filterSemester); }, [filterTA, filterSemester]);
+  useEffect(() => { fetchData(filterTA, filterSemester); }, [filterTA, filterSemester, fetchData]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handlePrint = () => window.print();
 

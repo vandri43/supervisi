@@ -39,6 +39,7 @@ function stat(arr: number[]) {
   };
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function cellStyle(ws: ExcelJS.Worksheet, row: number, col: number, opts: Partial<ExcelJS.Style>) {
   const cell = ws.getCell(row, col);
   if (opts.font) cell.font = { ...cell.font, ...opts.font };
