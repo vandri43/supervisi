@@ -50,6 +50,30 @@ export default function LaporanPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [initialized, setInitialized] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const handleExportExcel = async () => {
+    setExporting(true);
+    try {
+      const params = new URLSearchParams();
+      if (filterTA) params.set("ta", filterTA);
+      if (filterSemester) params.set("semester", filterSemester);
+      const res = await fetch(`/api/admin/rekap-analisis/excel?${params}`);
+      if (!res.ok) throw new Error("Gagal export");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const semSlug = filterSemester === "GANJIL" ? "gasal" : filterSemester === "GENAP" ? "genap" : "semua";
+      a.href = url;
+      a.download = `rekap-analisis-supervisi-${(filterTA || data?.taAktif || "").replace("/", "-")}-${semSlug}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      alert("Gagal mengunduh file Excel. Silakan coba lagi.");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const fetchLaporan = useCallback(async (ta: string, semester: string) => {
     setLoading(true);
@@ -131,7 +155,15 @@ export default function LaporanPage() {
         </select>
         <button className="btn-primary" onClick={() => window.print()}>
           <Download className="w-4 h-4" />
-          Cetak / Ekspor
+          Cetak / PDF
+        </button>
+        <button
+          onClick={handleExportExcel}
+          disabled={exporting || loading}
+          className="btn bg-emerald-600 text-white hover:bg-emerald-700 flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+          {exporting ? "Mengunduh..." : "Export Excel"}
         </button>
       </div>
 
