@@ -18,17 +18,24 @@ export async function GET(req: NextRequest) {
   const ta = sp.get("ta") || settings.tahunAjaran;
   const semester = sp.get("semester") || settings.semester;
 
-  // Ambil semua siklus beserta indikator untuk hitung nilai
-  const siklus = await prisma.siklus.findMany({
-    where: { tahunAjaran: ta, semester: semester as "GANJIL" | "GENAP" },
-    orderBy: { createdAt: "desc" },
-    include: {
-      guru: { select: { nama: true, mapel: true } },
-      supervisor: { select: { nama: true } },
-      sekolah: { select: { nama: true } },
-      praObservasi: { include: { indikator: { select: { skor: true } } } },
-      observasiKelas: { include: { indikator: { select: { skor: true, dimensi: true, komponen: true } } } },
-      pascaSupervisi: { include: { indikator: { select: { skor: true } } } },
+  // Ambil SEMUA guru aktif, lalu join siklus untuk TA/semester ini
+  const semuaGuru = await prisma.user.findMany({
+    where: { role: "GURU", aktif: true },
+    orderBy: { nama: "asc" },
+    select: {
+      id: true,
+      nama: true,
+      mapel: true,
+      siklusAsGuru: {
+        where: { tahunAjaran: ta, semester: semester as "GANJIL" | "GENAP" },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        include: {
+          praObservasi:   { include: { indikator: { select: { skor: true } } } },
+          observasiKelas: { include: { indikator: { select: { skor: true, dimensi: true, komponen: true } } } },
+          pascaSupervisi: { include: { indikator: { select: { skor: true } } } },
+        },
+      },
     },
   });
 
@@ -38,19 +45,12 @@ export async function GET(req: NextRequest) {
     return Number(((total / (indikator.length * 4)) * 100).toFixed(1));
   };
 
-  // Deduplicat per guru — ambil terbaru
-  const latestPerGuru = new Map<string, typeof siklus[0]>();
-  for (const s of siklus) {
-    const key = `${s.guruId}-${s.tahunAjaran}-${s.semester}`;
-    if (!latestPerGuru.has(key)) latestPerGuru.set(key, s);
-  }
-  const siklusFiltered = Array.from(latestPerGuru.values());
-
   // Hitung nilai per guru
-  const rekap = siklusFiltered.map((s, idx) => {
-    const pra = s.praObservasi ? skorRata(s.praObservasi.indikator) : null;
-    const obs = s.observasiKelas ? skorRata(s.observasiKelas.indikator) : null;
-    const pasca = s.pascaSupervisi ? skorRata(s.pascaSupervisi.indikator) : null;
+  const rekap = semuaGuru.map((g, idx) => {
+    const s     = g.siklusAsGuru[0] ?? null;
+    const pra   = s?.praObservasi   ? skorRata(s.praObservasi.indikator)   : null;
+    const obs   = s?.observasiKelas ? skorRata(s.observasiKelas.indikator) : null;
+    const pasca = s?.pascaSupervisi ? skorRata(s.pascaSupervisi.indikator) : null;
     const tahapAda = [pra, obs, pasca].filter((v): v is number => v !== null);
     const nilaiAkhir = tahapAda.length > 0
       ? Number((tahapAda.reduce((a, b) => a + b, 0) / tahapAda.length).toFixed(1))
@@ -61,15 +61,15 @@ export async function GET(req: NextRequest) {
       nilaiAkhir >= 71 ? "Cukup" : "Kurang";
     return {
       no: idx + 1,
-      nama: s.guru.nama,
-      mapel: s.mapel ?? s.guru.mapel ?? "-",
-      kelas: s.kelas ?? "-",
+      nama: g.nama,
+      mapel: s?.mapel ?? g.mapel ?? "-",
+      kelas: s?.kelas ?? "-",
       pra,
       observasi: obs,
       pasca,
       nilaiAkhir,
       kategori,
-      status: s.status,
+      status: s?.status ?? "BELUM",
     };
   });
 
