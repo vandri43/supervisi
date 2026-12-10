@@ -22,11 +22,11 @@ interface KomponenStat {
   min: number;
   rata: number;
   kategori: string;
-} | null
+}
 
 interface AnalisisData {
   rekap: RekapRow[];
-  komponenStat: { pra: KomponenStat; observasi: KomponenStat; pasca: KomponenStat; keseluruhan: KomponenStat };
+  komponenStat: { pra: KomponenStat | null; observasi: KomponenStat | null; pasca: KomponenStat | null; keseluruhan: KomponenStat | null };
   distribusi: { kategori: string; jumlah: number; persen: number }[];
   taList: string[];
   taAktif: string;
