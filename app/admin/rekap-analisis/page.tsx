@@ -296,27 +296,29 @@ export default function RekapAnalisisPage() {
                 </tr>
               </thead>
               <tbody>
-                {[
-                  ["1", "Pra Observasi", ks?.pra],
-                  ["2", "Observasi Kelas", ks?.observasi],
-                  ["3", "Pasca Supervisi", ks?.pasca],
-                ].map(([no, label, stat]) => (
-                  <tr key={label as string}>
+                {(
+                  [
+                    ["1", "Pra Observasi", ks?.pra],
+                    ["2", "Observasi Kelas", ks?.observasi],
+                    ["3", "Pasca Supervisi", ks?.pasca],
+                  ] as [string, string, KomponenStat | null | undefined][]
+                ).map(([no, label, stat]) => (
+                  <tr key={label}>
                     <td className="border border-gray-200 px-3 py-2 text-center text-gray-500">{no}</td>
                     <td className="border border-gray-200 px-4 py-2 font-medium text-gray-700">{label}</td>
                     <td className="border border-gray-200 px-3 py-2 text-center text-emerald-600 font-semibold">
-                      {stat ? (stat as NonNullable<typeof ks.pra>).maks.toFixed(1) : "—"}
+                      {stat ? stat.maks.toFixed(1) : "—"}
                     </td>
                     <td className="border border-gray-200 px-3 py-2 text-center text-red-500 font-semibold">
-                      {stat ? (stat as NonNullable<typeof ks.pra>).min.toFixed(1) : "—"}
+                      {stat ? stat.min.toFixed(1) : "—"}
                     </td>
                     <td className="border border-gray-200 px-3 py-2 text-center font-bold text-gray-800">
-                      {stat ? (stat as NonNullable<typeof ks.pra>).rata.toFixed(1) : "—"}
+                      {stat ? stat.rata.toFixed(1) : "—"}
                     </td>
                     <td className="border border-gray-200 px-3 py-2 text-center">
                       {stat ? (
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${KATEGORI_COLOR[(stat as NonNullable<typeof ks.pra>).kategori] ?? ""}`}>
-                          {(stat as NonNullable<typeof ks.pra>).kategori}
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${KATEGORI_COLOR[stat.kategori] ?? ""}`}>
+                          {stat.kategori}
                         </span>
                       ) : "—"}
                     </td>
