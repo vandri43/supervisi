@@ -39,30 +39,21 @@ function stat(arr: number[]) {
   };
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function cellStyle(ws: ExcelJS.Worksheet, row: number, col: number, opts: Partial<ExcelJS.Style>) {
-  const cell = ws.getCell(row, col);
-  if (opts.font) cell.font = { ...cell.font, ...opts.font };
-  if (opts.fill) cell.fill = opts.fill;
-  if (opts.alignment) cell.alignment = opts.alignment;
-  if (opts.border) cell.border = opts.border;
-}
-
-const THIN_BORDER: ExcelJS.Borders = {
+const THIN_BORDER: Partial<ExcelJS.Borders> = {
   top: { style: "thin", color: { argb: "FFCCCCCC" } },
   left: { style: "thin", color: { argb: "FFCCCCCC" } },
   bottom: { style: "thin", color: { argb: "FFCCCCCC" } },
   right: { style: "thin", color: { argb: "FFCCCCCC" } },
 };
 
-const MED_BORDER: ExcelJS.Borders = {
+const MED_BORDER: Partial<ExcelJS.Borders> = {
   top: { style: "medium", color: { argb: "FF444444" } },
   left: { style: "medium", color: { argb: "FF444444" } },
   bottom: { style: "medium", color: { argb: "FF444444" } },
   right: { style: "medium", color: { argb: "FF444444" } },
 };
 
-function applyBorder(cell: ExcelJS.Cell, border = THIN_BORDER) {
+function applyBorder(cell: ExcelJS.Cell, border: Partial<ExcelJS.Borders> = THIN_BORDER) {
   cell.border = border;
 }
 
