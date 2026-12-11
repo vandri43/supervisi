@@ -22,6 +22,7 @@ import {
   CalendarClock,
   FileBadge,
   Microscope,
+  AlertTriangle,
 } from "lucide-react";
 import clsx from "clsx";
 import { useSettings } from "@/lib/useSettings";
@@ -144,6 +145,12 @@ const navSections: NavSection[] = [
         label: "Analisis Detail",
         href: "/admin/analisis-detail",
         icon: Microscope,
+        roles: ["ADMIN", "SUPERVISOR"],
+      },
+      {
+        label: "Titik Lemah & Rekomendasi",
+        href: "/admin/titik-lemah",
+        icon: AlertTriangle,
         roles: ["ADMIN", "SUPERVISOR"],
       },
     ],
