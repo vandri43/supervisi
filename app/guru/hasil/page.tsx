@@ -217,6 +217,7 @@ export default function HasilSupervisiPage() {
               <p className="text-xs text-gray-400 text-center py-10">Belum ada data observasi kelas</p>
             )}
           </div>
+        </div>
       </div>
 
       {/* Tren ringkas */}
