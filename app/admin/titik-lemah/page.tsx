@@ -36,11 +36,19 @@ interface TitikLemahData {
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 const PRIORITAS_STYLE: Record<string, { bg: string; text: string; badge: string; bar: string }> = {
-  KRITIS:      { bg: "bg-red-50 border-red-200",    text: "text-red-700",    badge: "bg-red-100 text-red-700 border-red-300",     bar: "#ef4444" },
-  PERHATIAN:   { bg: "bg-orange-50 border-orange-200", text: "text-orange-700", badge: "bg-orange-100 text-orange-700 border-orange-300", bar: "#f97316" },
-  BAIK:        { bg: "bg-amber-50 border-amber-200", text: "text-amber-700",  badge: "bg-amber-100 text-amber-700 border-amber-300",  bar: "#f59e0b" },
+  KRITIS:      { bg: "bg-red-50 border-red-200",       text: "text-red-700",     badge: "bg-red-100 text-red-700 border-red-300",         bar: "#ef4444" },
+  PERHATIAN:   { bg: "bg-orange-50 border-orange-200", text: "text-orange-700",  badge: "bg-orange-100 text-orange-700 border-orange-300", bar: "#f97316" },
+  BAIK:        { bg: "bg-amber-50 border-amber-200",   text: "text-amber-700",   badge: "bg-amber-100 text-amber-700 border-amber-300",    bar: "#f59e0b" },
   SANGAT_BAIK: { bg: "bg-emerald-50 border-emerald-200", text: "text-emerald-700", badge: "bg-emerald-100 text-emerald-700 border-emerald-300", bar: "#10b981" },
 };
+
+function prioritasLabel(p: string | null): string {
+  if (p === "KRITIS")      return "🔴 KRITIS";
+  if (p === "PERHATIAN")   return "🟠 PERHATIAN";
+  if (p === "BAIK")        return "🟡 CUKUP/BAIK";
+  if (p === "SANGAT_BAIK") return "🟢 SANGAT BAIK";
+  return "";
+}
 
 const STAGE_LABEL: Record<string, string> = {
   pra: "Pra Observasi", obs: "Observasi Kelas", pasca: "Pasca Supervisi",
@@ -86,7 +94,7 @@ function KartuIndikator({ item, rank }: { item: IndikatorLemah; rank: number }) 
               </span>
               {item.prioritas && (
                 <span className={`text-[11px] px-2 py-0.5 rounded-full border font-bold ${p.badge}`}>
-                  {item.prioritas === "KRITIS" ? "🔴 KRITIS" : item.prioritas === "PERHATIAN" ? "🟠 PERLU PERHATIAN" : "🟡 CUKUP"}
+                  {prioritasLabel(item.prioritas)}
                 </span>
               )}
             </div>
@@ -154,7 +162,7 @@ function KartuRekomendasi({ item, rank }: { item: KomponenItem; rank: number }) 
               </span>
               {item.prioritas && (
                 <span className={`text-[11px] px-2 py-0.5 rounded-full border font-bold ${p.badge}`}>
-                  {item.prioritas === "KRITIS" ? "🔴 KRITIS" : item.prioritas === "PERHATIAN" ? "🟠 PERHATIAN" : "🟡 CUKUP"}
+                  {prioritasLabel(item.prioritas)}
                 </span>
               )}
             </div>
@@ -332,7 +340,7 @@ export default function TitikLemahPage() {
                               <div className="flex items-center gap-2 mb-1 flex-wrap">
                                 <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${STAGE_COLOR[k.stage]}`}>{STAGE_LABEL[k.stage]}</span>
                                 <span className={`text-[11px] px-2 py-0.5 rounded-full border font-bold ${p.badge}`}>
-                                  {k.prioritas === "KRITIS" ? "🔴 KRITIS" : "🟠 PERHATIAN"}
+                                  {prioritasLabel(k.prioritas)}
                                 </span>
                               </div>
                               <p className="text-sm font-bold text-gray-800">{k.label}</p>
@@ -452,7 +460,7 @@ export default function TitikLemahPage() {
                                 <span className="text-sm font-black text-gray-800">{item.dimensi}</span>
                                 {item.prioritas && (
                                   <span className={`text-[11px] px-2 py-0.5 rounded-full border font-bold ${p.badge}`}>
-                                    {item.prioritas === "KRITIS" ? "🔴 KRITIS" : item.prioritas === "PERHATIAN" ? "🟠 PERHATIAN" : "🟡 CUKUP"}
+                                    {prioritasLabel(item.prioritas)}
                                   </span>
                                 )}
                               </div>
