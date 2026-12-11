@@ -315,7 +315,7 @@ export async function GET(req: NextRequest) {
         jumlahGuru: v.count,
         jumlahLemah: v.guruLemah.length,
         pctLemah: v.count > 0 ? Number(((v.guruLemah.length / v.count) * 100).toFixed(0)) : 0,
-        guruLemah: [...new Set(v.guruLemah)].slice(0, 10), // dedup, maks 10
+        guruLemah: Array.from(new Set(v.guruLemah)).slice(0, 10), // dedup, maks 10
       };
     })
     .sort((a, b) => (a.nilai ?? 999) - (b.nilai ?? 999))
