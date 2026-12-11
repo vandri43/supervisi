@@ -39,15 +39,6 @@ const KAT_BG: Record<string, string> = {
 };
 
 // Warna heatmap berdasarkan nilai 0–100
-function heatColor(nilai: number | null): string {
-  if (nilai === null) return "bg-gray-100 text-gray-400";
-  if (nilai >= 91) return "bg-emerald-500 text-white";
-  if (nilai >= 81) return "bg-blue-400 text-white";
-  if (nilai >= 71) return "bg-amber-400 text-white";
-  if (nilai >= 61) return "bg-orange-400 text-white";
-  return "bg-red-500 text-white";
-}
-
 function heatBg(nilai: number | null): string {
   if (nilai === null) return "#F3F4F6";
   if (nilai >= 91) return "#10b981";
