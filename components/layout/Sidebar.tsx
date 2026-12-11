@@ -142,6 +142,12 @@ const navSections: NavSection[] = [
         roles: ["ADMIN", "SUPERVISOR"],
       },
       {
+        label: "Hasil Supervisi",
+        href: "/admin/hasil-supervisi",
+        icon: ClipboardList,
+        roles: ["ADMIN", "SUPERVISOR"],
+      },
+      {
         label: "Analisis Detail",
         href: "/admin/analisis-detail",
         icon: Microscope,
