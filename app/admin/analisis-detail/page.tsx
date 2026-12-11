@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
-import { Loader2, ChevronDown, ChevronRight, AlertTriangle, TrendingUp, Users, BarChart2 } from "lucide-react";
+import { Loader2, ChevronDown, ChevronRight, AlertTriangle, TrendingUp, Users, BarChart2, FileSpreadsheet } from "lucide-react";
 
 // ─── Tipe ──────────────────────────────────────────────────────────────────
 interface KomponenSkor { kode: string; label: string; nilai: number | null; kategori: string | null }
@@ -331,6 +331,25 @@ export default function AnalisisDetailPage() {
   const [filterSemester, setFilterSemester] = useState("");
   const [initialized, setInitialized] = useState(false);
   const [tab, setTab] = useState<"ringkasan" | "pra" | "obs" | "pasca" | "guru">("ringkasan");
+  const [exporting, setExporting] = useState(false);
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const p = new URLSearchParams();
+      if (filterTA) p.set("ta", filterTA);
+      if (filterSemester) p.set("semester", filterSemester);
+      const res = await fetch(`/api/admin/analisis-detail/excel?${p}`);
+      if (!res.ok) throw new Error("Gagal");
+      const blob = await res.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href = url;
+      a.download = `analisis-detail-supervisi-${(filterTA||data?.ta||"").replace("/","-")}-${filterSemester==="GANJIL"?"gasal":"genap"}.xlsx`;
+      a.click(); URL.revokeObjectURL(url);
+    } catch { alert("Gagal mengunduh. Coba lagi."); }
+    finally { setExporting(false); }
+  };
 
   const fetchData = useCallback(async (ta: string, sem: string) => {
     setLoading(true);
@@ -378,6 +397,11 @@ export default function AnalisisDetailPage() {
         <div className="text-xs text-gray-500 bg-gray-100 px-3 py-1.5 rounded-lg">
           T.A {filterTA || data?.ta} · Semester {semLabel} · {guruAktif.length}/{totalGuru} guru tersupervisi
         </div>
+        <button onClick={handleExport} disabled={exporting||loading}
+          className="btn bg-emerald-600 text-white hover:bg-emerald-700 flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed print:hidden">
+          {exporting ? <Loader2 className="w-4 h-4 animate-spin"/> : <FileSpreadsheet className="w-4 h-4"/>}
+          {exporting ? "Mengunduh..." : "Export Excel"}
+        </button>
       </div>
 
       {loading ? (

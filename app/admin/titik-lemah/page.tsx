@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import {
-  Loader2, AlertTriangle, Zap, TrendingUp, ChevronDown, ChevronUp, Users,
+  Loader2, AlertTriangle, Zap, TrendingUp, ChevronDown, ChevronUp, Users, FileSpreadsheet,
 } from "lucide-react";
 
 // ─── Tipe ──────────────────────────────────────────────────────────────────
@@ -192,6 +192,25 @@ export default function TitikLemahPage() {
   const [initialized, setInitialized] = useState(false);
   const [tab, setTab] = useState<"ringkasan" | "indikator" | "komponen" | "dimensi">("ringkasan");
   const [filterStage, setFilterStage] = useState<"semua" | "pra" | "obs" | "pasca">("semua");
+  const [exporting, setExporting] = useState(false);
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const p = new URLSearchParams();
+      if (filterTA) p.set("ta", filterTA);
+      if (filterSemester) p.set("semester", filterSemester);
+      const res = await fetch(`/api/admin/titik-lemah/excel?${p}`);
+      if (!res.ok) throw new Error("Gagal");
+      const blob = await res.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href = url;
+      a.download = `titik-lemah-supervisi-${(filterTA||data?.ta||"").replace("/","-")}-${filterSemester==="GANJIL"?"gasal":"genap"}.xlsx`;
+      a.click(); URL.revokeObjectURL(url);
+    } catch { alert("Gagal mengunduh. Coba lagi."); }
+    finally { setExporting(false); }
+  };
 
   const fetchData = useCallback(async (ta: string, sem: string) => {
     setLoading(true);
@@ -240,6 +259,11 @@ export default function TitikLemahPage() {
         <div className="text-xs text-gray-500 bg-gray-100 px-3 py-1.5 rounded-lg">
           T.A {filterTA || data?.ta} · Semester {semLabel} · {r?.totalGuru ?? 0} guru tersupervisi
         </div>
+        <button onClick={handleExport} disabled={exporting||loading}
+          className="btn bg-emerald-600 text-white hover:bg-emerald-700 flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+          {exporting ? <Loader2 className="w-4 h-4 animate-spin"/> : <FileSpreadsheet className="w-4 h-4"/>}
+          {exporting ? "Mengunduh..." : "Export Excel"}
+        </button>
       </div>
 
       {loading ? (
