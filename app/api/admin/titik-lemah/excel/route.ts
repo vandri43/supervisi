@@ -19,8 +19,6 @@ function hdr(ws: ExcelJS.Worksheet, rowNum: number, vals: string[], bg="FF1E3A5F
   vals.forEach((v,i)=>{ const c=row.getCell(i+1); c.value=v; c.font={bold:true,color:{argb:"FFFFFFFF"},size:9}; c.fill={type:"pattern",pattern:"solid",fgColor:{argb:bg}}; c.alignment={vertical:"middle",horizontal:"center",wrapText:true}; b(c,MED); });
 }
 
-const KAT_ARGB: Record<string,string> = { "Sangat Baik":"FF10b981","Baik":"FF5E72E4","Cukup":"FFf59e0b","Kurang":"FFef4444" };
-const HEAT:     Record<string,string> = { "Sangat Baik":"FFCCE8D4","Baik":"FFCDD5F5","Cukup":"FFFEF3C7","Kurang":"FFFECDD3" };
 const PRIO_ARGB: Record<string,string> = { KRITIS:"FFef4444", PERHATIAN:"FFf97316", BAIK:"FFf59e0b", SANGAT_BAIK:"FF10b981" };
 const PRIO_HEAT: Record<string,string> = { KRITIS:"FFFECDD3", PERHATIAN:"FFFED7AA", BAIK:"FFFEF3C7", SANGAT_BAIK:"FFCCE8D4" };
 const STAGE_LABEL: Record<string,string> = { pra:"Pra Observasi", obs:"Observasi Kelas", pasca:"Pasca Supervisi" };
