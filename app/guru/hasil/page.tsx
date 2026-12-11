@@ -118,8 +118,11 @@ export default function HasilSupervisiPage() {
   }
 
   const latest = list[0];
-  const pb = latest.predikat ? predikatBadge(latest.predikat) : null;
   const selesaiCount = list.filter((s) => s.status === "SELESAI").length;
+
+  // Siklus yang sedang aktif di card utama = yang di-expand (atau terbaru)
+  const active = list.find((s) => s.id === expandedId) ?? latest;
+  const activePb = active.predikat ? predikatBadge(active.predikat) : null;
 
   return (
     <DashboardLayout
@@ -139,20 +142,20 @@ export default function HasilSupervisiPage() {
             <div className="flex items-start justify-between mb-4">
               <div>
                 <p className="text-white/60 text-xs font-medium uppercase tracking-wider mb-1">
-                  Supervisi Terbaru · {latest.semester === "GANJIL" ? "Ganjil" : "Genap"} {latest.tahunAjaran}
+                  {active.id === list[0].id ? "Supervisi Terbaru · " : ""}{active.semester === "GANJIL" ? "Ganjil" : "Genap"} {active.tahunAjaran}
                 </p>
-                <h2 className="text-white font-bold text-lg">{latest.topik ?? "(tanpa topik)"}</h2>
+                <h2 className="text-white font-bold text-lg">{active.topik ?? "(tanpa topik)"}</h2>
                 <p className="text-white/60 text-sm">
-                  {latest.guru ? `${latest.guru} · ` : ""}{latest.kelas ?? "-"} · {latest.mapel ?? "-"}
+                  {active.guru ? `${active.guru} · ` : ""}{active.kelas ?? "-"} · {active.mapel ?? "-"}
                 </p>
               </div>
               <div className="text-right">
                 <p className="text-5xl font-bold leading-none">
-                  {latest.nilaiAkhir !== null ? latest.nilaiAkhir.toFixed(1) : "—"}
+                  {active.nilaiAkhir !== null ? active.nilaiAkhir.toFixed(1) : "—"}
                 </p>
-                {pb && (
-                  <Badge variant={pb.variant as BadgeVariant} className="bg-white/20 text-white mt-1">
-                    {pb.label}
+                {activePb && (
+                  <Badge variant={activePb.variant as BadgeVariant} className="bg-white/20 text-white mt-1">
+                    {activePb.label}
                   </Badge>
                 )}
               </div>
@@ -161,9 +164,9 @@ export default function HasilSupervisiPage() {
             {/* Komponen nilai */}
             <div className="grid grid-cols-3 gap-3 mt-4">
               {[
-                { label: "Pra Observasi", nilai: latest.komponenNilai.praObservasi },
-                { label: "Observasi Kelas", nilai: latest.komponenNilai.observasiKelas },
-                { label: "Pasca Supervisi", nilai: latest.komponenNilai.pascaSupervisi },
+                { label: "Pra Observasi", nilai: active.komponenNilai.praObservasi },
+                { label: "Observasi Kelas", nilai: active.komponenNilai.observasiKelas },
+                { label: "Pasca Supervisi", nilai: active.komponenNilai.pascaSupervisi },
               ].map((k, i) => (
                 <div key={i} className="bg-white/10 rounded-xl p-3 text-center">
                   <p className="text-white text-xl font-bold">{k.nilai !== null ? k.nilai.toFixed(1) : "—"}</p>
@@ -173,23 +176,25 @@ export default function HasilSupervisiPage() {
             </div>
 
             <div className="mt-4 flex items-center gap-4 text-xs text-white/60">
-              <span className="flex items-center gap-1"><User className="w-3 h-3" />{latest.supervisor}</span>
-              <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{fmtTanggal(latest.tanggal)}</span>
+              <span className="flex items-center gap-1"><User className="w-3 h-3" />{active.supervisor}</span>
+              <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{fmtTanggal(active.tanggal)}</span>
             </div>
           </div>
         </div>
 
-        {/* Radar dimensi terbaru */}
+        {/* Radar dimensi — ikut siklus aktif */}
         <div className="card">
           <div className="card-header">
-            <h3 className="text-gray-800 font-bold text-sm">Profil Dimensi Terbaru</h3>
-            <p className="text-gray-400 text-xs">BBM · 3M · Literasi · Numerasi</p>
+            <h3 className="text-gray-800 font-bold text-sm">Profil Dimensi</h3>
+            <p className="text-gray-400 text-xs">
+              {active.semester === "GANJIL" ? "Ganjil" : "Genap"} {active.tahunAjaran} · BBM · 3M · Literasi · Numerasi
+            </p>
           </div>
           <div className="card-body p-2">
-            {latest.dimensi.length > 0 ? (
+            {active.dimensi.length > 0 ? (
               <>
                 <ResponsiveContainer width="100%" height={200}>
-                  <RadarChart data={latest.dimensi}>
+                  <RadarChart data={active.dimensi}>
                     <PolarGrid stroke="#e5e7eb" />
                     <PolarAngleAxis dataKey="dimensi" tick={{ fontSize: 9, fill: "#9ca3af" }} />
                     <Radar dataKey="nilai" stroke="#5e72e4" fill="#5e72e4" fillOpacity={0.15} strokeWidth={2} />
@@ -197,7 +202,7 @@ export default function HasilSupervisiPage() {
                   </RadarChart>
                 </ResponsiveContainer>
                 <div className="px-2 space-y-1.5 mt-1">
-                  {latest.dimensi.map((d, i) => (
+                  {active.dimensi.map((d, i) => (
                     <div key={i}>
                       <div className="flex justify-between text-xs mb-0.5">
                         <span className="text-gray-500">{d.dimensi}</span>
@@ -212,7 +217,6 @@ export default function HasilSupervisiPage() {
               <p className="text-xs text-gray-400 text-center py-10">Belum ada data observasi kelas</p>
             )}
           </div>
-        </div>
       </div>
 
       {/* Tren ringkas */}
