@@ -10,7 +10,7 @@ import {
 interface IndikatorLemah {
   key: string; stage: string; kompKode: string; kompJudul: string;
   no: number; deskripsi: string; nilai: number | null; kategori: string | null;
-  prioritas: "KRITIS" | "PERHATIAN" | "BAIK" | "SANGAT_BAIK" | null;
+  prioritas: "KRITIS" | "PERHATIAN" | "CUKUP" | "BAIK" | "SANGAT_BAIK" | null;
   jumlahGuru: number; jumlahLemah: number; pctLemah: number; guruLemah: string[];
 }
 interface KomponenItem {
@@ -38,6 +38,7 @@ interface TitikLemahData {
 const PRIORITAS_STYLE: Record<string, { bg: string; text: string; badge: string; bar: string }> = {
   KRITIS:      { bg: "bg-red-50 border-red-200",        text: "text-red-700",     badge: "bg-red-100 text-red-700 border-red-300",           bar: "#ef4444" },
   PERHATIAN:   { bg: "bg-orange-50 border-orange-200",  text: "text-orange-700",  badge: "bg-orange-100 text-orange-700 border-orange-300",   bar: "#f97316" },
+  CUKUP:       { bg: "bg-amber-50 border-amber-200",    text: "text-amber-700",   badge: "bg-amber-100 text-amber-700 border-amber-300",      bar: "#f59e0b" },
   BAIK:        { bg: "bg-blue-50 border-blue-200",      text: "text-blue-700",    badge: "bg-blue-100 text-blue-700 border-blue-300",         bar: "#3b82f6" },
   SANGAT_BAIK: { bg: "bg-emerald-50 border-emerald-200",text: "text-emerald-700", badge: "bg-emerald-100 text-emerald-700 border-emerald-300",bar: "#10b981" },
 };
@@ -45,7 +46,8 @@ const PRIORITAS_STYLE: Record<string, { bg: string; text: string; badge: string;
 function prioritasLabel(p: string | null): string {
   if (p === "KRITIS")      return "🔴 KRITIS";
   if (p === "PERHATIAN")   return "🟠 PERHATIAN";
-  if (p === "BAIK")        return "🟡 BAIK";
+  if (p === "CUKUP")       return "🟡 CUKUP";
+  if (p === "BAIK")        return "🔵 BAIK";
   if (p === "SANGAT_BAIK") return "🟢 SANGAT BAIK";
   return "";
 }

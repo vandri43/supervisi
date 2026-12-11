@@ -168,12 +168,13 @@ function kat(v: number | null): string | null {
   return "Kurang";
 }
 
-// Prioritas tindak lanjut berdasarkan nilai
-function prioritas(v: number | null): "KRITIS" | "PERHATIAN" | "BAIK" | "SANGAT_BAIK" | null {
+// Prioritas tindak lanjut berdasarkan nilai — sesuai rubrik sekolah
+function prioritas(v: number | null): "KRITIS" | "PERHATIAN" | "CUKUP" | "BAIK" | "SANGAT_BAIK" | null {
   if (v === null) return null;
   if (v < 61)  return "KRITIS";
   if (v < 71)  return "PERHATIAN";
-  if (v < 81)  return "BAIK";
+  if (v < 81)  return "CUKUP";
+  if (v < 91)  return "BAIK";
   return "SANGAT_BAIK";
 }
 
