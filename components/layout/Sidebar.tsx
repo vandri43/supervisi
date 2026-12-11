@@ -21,6 +21,7 @@ import {
   ListChecks,
   CalendarClock,
   FileBadge,
+  Microscope,
 } from "lucide-react";
 import clsx from "clsx";
 import { useSettings } from "@/lib/useSettings";
@@ -137,6 +138,12 @@ const navSections: NavSection[] = [
         label: "Rekap & Statistik",
         href: "/laporan",
         icon: BarChart3,
+        roles: ["ADMIN", "SUPERVISOR"],
+      },
+      {
+        label: "Analisis Detail",
+        href: "/admin/analisis-detail",
+        icon: Microscope,
         roles: ["ADMIN", "SUPERVISOR"],
       },
     ],
