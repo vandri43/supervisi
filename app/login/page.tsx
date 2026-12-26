@@ -5,7 +5,7 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { Eye, EyeOff, Loader2, ShieldCheck, BarChart3, ClipboardCheck, Camera, Film, X, FileBadge, ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
+import { Eye, EyeOff, Loader2, ShieldCheck, BarChart3, ClipboardCheck, Camera, Film, X, FileBadge, ExternalLink, ChevronLeft, ChevronRight, GraduationCap, Award, Lightbulb, Users, Target, TrendingUp, CheckCircle2 } from "lucide-react";
 import BrandHeader from "@/components/BrandHeader";
 
 const ChartLazy = dynamic(() => import("@/components/GrafikLogin"), {
@@ -419,6 +419,120 @@ export default function LoginPage() {
             </div>
           </section>
         )}
+
+        {/* ── PROFESIONALITAS & MANFAAT SUPERVISI ── */}
+        <section
+          className="mt-6 rounded-2xl overflow-hidden shadow-2xl p-6 lg:p-8"
+          style={{ background: "linear-gradient(135deg, rgba(16,24,56,0.95) 0%, rgba(10,20,40,0.98) 100%)", border: "1px solid rgba(255,255,255,0.08)" }}
+          aria-label="Profesionalitas guru dan manfaat supervisi"
+        >
+          <div className="flex items-start gap-3 mb-6">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "linear-gradient(135deg,#5e72e4,#825ee4)" }}>
+              <GraduationCap className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h2 className="text-white text-base lg:text-lg font-bold">Profesionalitas Guru &amp; Manfaat Supervisi</h2>
+              <p className="text-white/45 text-xs lg:text-sm mt-1 max-w-3xl leading-relaxed">
+                Supervisi bukan penilaian untuk menghakimi. Supervisi adalah pendampingan profesional yang membantu guru tumbuh, memperbaiki praktik pembelajaran, dan meningkatkan mutu pendidikan secara berkelanjutan.
+              </p>
+            </div>
+          </div>
+
+          {/* Profesionalitas guru */}
+          <div className="mb-6">
+            <h3 className="text-white/80 text-sm font-semibold flex items-center gap-2 mb-3">
+              <Award className="w-4 h-4 text-amber-300" /> Profesionalitas Guru yang Dibangun
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {[
+                { icon: Lightbulb, judul: "Kompetensi Pedagogik", teks: "Merancang dan melaksanakan pembelajaran yang aktif, bermakna, dan sesuai kebutuhan siswa.", warna: "text-emerald-300", border: "border-emerald-500/25", latar: "from-emerald-500/15 to-emerald-600/5" },
+                { icon: Target, judul: "Kompetensi Profesional", teks: "Menguasai materi ajar dan terus mengembangkan diri mengikuti perkembangan ilmu dan teknologi.", warna: "text-indigo-300", border: "border-indigo-500/25", latar: "from-indigo-500/15 to-indigo-600/5" },
+                { icon: ShieldCheck, judul: "Kompetensi Kepribadian", teks: "Menjadi teladan yang jujur, disiplin, dan bertanggung jawab bagi siswa serta rekan guru.", warna: "text-amber-300", border: "border-amber-500/25", latar: "from-amber-500/15 to-amber-600/5" },
+                { icon: Users, judul: "Kompetensi Sosial", teks: "Berkomunikasi baik dengan siswa, orang tua, dan rekan kerja untuk membangun kerja sama yang sehat.", warna: "text-sky-300", border: "border-sky-500/25", latar: "from-sky-500/15 to-sky-600/5" },
+              ].map((k) => (
+                <div key={k.judul} className={`rounded-xl bg-gradient-to-br ${k.latar} border ${k.border} p-4`}>
+                  <span className={`w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center mb-3 ${k.warna}`}>
+                    <k.icon className="w-4 h-4" />
+                  </span>
+                  <p className={`text-sm font-semibold ${k.warna}`}>{k.judul}</p>
+                  <p className="text-white/50 text-xs leading-relaxed mt-1.5">{k.teks}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Manfaat supervisi */}
+          <div>
+            <h3 className="text-white/80 text-sm font-semibold flex items-center gap-2 mb-3">
+              <TrendingUp className="w-4 h-4 text-emerald-300" /> Keuntungan Supervisi
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {[
+                {
+                  judul: "Bagi Guru",
+                  warna: "text-emerald-300",
+                  poin: [
+                    "Umpan balik objektif atas proses pembelajaran",
+                    "Strategi mengajar menjadi lebih variatif",
+                    "Percaya diri dan termotivasi untuk berkembang",
+                  ],
+                },
+                {
+                  judul: "Bagi Siswa",
+                  warna: "text-sky-300",
+                  poin: [
+                    "Pembelajaran lebih bermutu dan menyenangkan",
+                    "Hasil belajar siswa meningkat",
+                    "Kebutuhan belajar siswa lebih terlayani",
+                  ],
+                },
+                {
+                  judul: "Bagi Sekolah",
+                  warna: "text-amber-300",
+                  poin: [
+                    "Budaya mutu dan kolaborasi tumbuh",
+                    "Data menjadi dasar pembinaan guru",
+                    "Mutu pendidikan meningkat berkelanjutan",
+                  ],
+                },
+              ].map((m) => (
+                <div key={m.judul} className="rounded-xl bg-white/5 border border-white/10 p-4">
+                  <p className={`text-sm font-semibold mb-3 ${m.warna}`}>{m.judul}</p>
+                  <ul className="space-y-2">
+                    {m.poin.map((p) => (
+                      <li key={p} className="flex items-start gap-2 text-white/55 text-xs leading-relaxed">
+                        <CheckCircle2 className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${m.warna}`} />
+                        <span>{p}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Alur supervisi */}
+          <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-4">
+            <p className="text-white/60 text-xs font-semibold mb-3">Tahapan Supervisi yang Berpihak pada Guru</p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {[
+                { no: "1", judul: "Pra Observasi", teks: "Guru dan supervisor menyepakati fokus dan jadwal supervisi." },
+                { no: "2", judul: "Observasi Kelas", teks: "Supervisor mengamati pembelajaran secara objektif dan dokumentatif." },
+                { no: "3", judul: "Pasca Supervisi", teks: "Umpan balik dibahas bersama sebagai dasar perbaikan berikutnya." },
+              ].map((t) => (
+                <div key={t.no} className="flex items-start gap-3">
+                  <span className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold text-white" style={{ background: "linear-gradient(135deg,#2dce89,#2dcecc)" }}>
+                    {t.no}
+                  </span>
+                  <div>
+                    <p className="text-white/85 text-xs font-semibold">{t.judul}</p>
+                    <p className="text-white/45 text-[11px] leading-relaxed mt-0.5">{t.teks}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* ── DOKUMEN SK ── */}
         {!skLoaded ? null : skList.length > 0 && (
