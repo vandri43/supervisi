@@ -9,7 +9,15 @@ interface Brand {
   logoUrl: string | null;
 }
 
-export default function BrandHeader({ large = true, variant = "dark" }: { large?: boolean; variant?: "dark" | "light" }) {
+export default function BrandHeader({
+  large = true,
+  variant = "dark",
+  layout = "stack",
+}: {
+  large?: boolean;
+  variant?: "dark" | "light";
+  layout?: "stack" | "row";
+}) {
   const [brand, setBrand] = useState<Brand>({
     appName: "Supervisi Guru",
     appTagline: "Sistem Supervisi Pembelajaran Mendalam",
@@ -24,6 +32,32 @@ export default function BrandHeader({ large = true, variant = "dark" }: { large?
   }, []);
 
   const terang = variant === "light";
+
+  if (layout === "row") {
+    return (
+      <div className="flex items-center gap-3 text-left">
+        {brand.logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={brand.logoUrl}
+            alt={brand.appName}
+            className="w-11 h-11 rounded-xl object-cover flex-shrink-0 shadow-md shadow-indigo-200"
+          />
+        ) : (
+          <div
+            className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md shadow-indigo-200"
+            style={{ background: "linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%)" }}
+          >
+            <ClipboardList className="w-5 h-5 text-white" />
+          </div>
+        )}
+        <div className="min-w-0">
+          <h1 className={`${terang ? "text-slate-800" : "text-white"} font-bold text-lg leading-tight truncate`}>{brand.appName}</h1>
+          <p className={`${terang ? "text-slate-500" : "text-white/50"} text-xs mt-0.5 truncate`}>{brand.appTagline}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="text-center mb-8">
